@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-site-verification" content="bAYa2CBXBaAPjRwnipmSJJBW0NJjzi6vtacy0ZvQMFE" />
+  <title>KASRUNN — Endless &amp; Daily 2D Runner</title>
+  <meta name="description" content="Play KASRUNN — a fast-paced 2D endless runner with a global leaderboard, one-try Daily Challenge, and custom photo characters right in your browser." />
+  <meta name="keywords" content="kasrunn, endless runner, browser game, 2d game, daily challenge, html5 canvas game" />
+  <meta name="theme-color" content="#050612" />
+  <link rel="canonical" href="https://manoskasapakis.github.io/kasrunn/" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KASRUNN" />
+  <meta property="og:description" content="Fast-paced 2D browser runner with Endless global leaderboard, 1-try Daily Challenge, and custom photo avatars." />
+  <meta property="og:url" content="https://manoskasapakis.github.io/kasrunn/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="KASRUNN" />
+  <meta name="twitter:description" content="Fast-paced 2D browser runner with Endless global leaderboard and 1-try Daily Challenge." />
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">KASRUNN</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnLeaderboard" class="icon-btn" type="button" title="Leaderboard (L)" aria-label="Open Leaderboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+        </button>
+        <button id="btnMusic" class="icon-btn active-toggle" type="button" title="Music (B)" aria-label="Toggle Music">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+        </button>
+        <button id="btnMute" class="icon-btn" type="button" title="Mute (M)" aria-label="Toggle Sound">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btnPause" class="icon-btn hidden" type="button" title="Pause (P)" aria-label="Pause Game">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="8" y1="5" x2="8" y2="19"></line>
+            <line x1="16" y1="5" x2="16" y2="19"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="KASRUNN Game Canvas"></canvas>
+
+        <!-- In-Game HUD -->
+        <div id="hud" class="hud hidden">
+          <div class="hud-left">
+            <div class="hud-sector" id="hudSector">SECTOR 01</div>
+            <div class="dash-meter-wrap">
+              <div class="dash-label">
+                <span>DASH</span>
+                <span id="dashStatus" class="dash-ready">READY</span>
+              </div>
+              <div class="dash-bar-track">
+                <div id="dashBarFill" class="dash-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-center">
+            <div id="comboBadge" class="combo-badge hidden">
+              <span id="comboValue">x2</span>
+              <div class="combo-timer-track">
+                <div id="comboTimerFill" class="combo-timer-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="score-block">
+              <span class="score-label">SCORE</span>
+              <span id="hudScore" class="score-value">00000</span>
+            </div>
+            <div class="score-block best-block" id="hudBestBlock">
+              <span class="score-label">BEST</span>
+              <span id="hudBest" class="score-value muted">00000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Start Menu Overlay -->
+        <div id="menuOverlay" class="overlay">
+          <div class="overlay-card menu-card">
+            <div class="menu-top-row">
+              <h1 class="hero-title">KAS<span>RUNN</span></h1>
+              <div class="menu-name-box">
+                <input
+                  id="menuCallsignInput"
+                  class="callsign-input"
+                  type="text"
+                  maxlength="12"
+                  placeholder="YOUR NAME"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+            </div>
+
+            <!-- 2 Mode Selector: ENDLESS vs DAILY (1 try/day) -->
+            <div class="mode-grid">
+              <button id="modeBtnEndless" class="mode-card active" type="button" data-mode="endless">
+                <div class="mode-card-head">
+                  <span class="mode-title">ENDLESS</span>
+                  <span class="mode-pill">CLASSIC</span>
+                </div>
+                <div class="mode-meta">Speed increases over distance</div>
+                <div class="mode-best">BEST: <strong id="endlessBestVal">0</strong></div>
+              </button>
+
+              <button id="modeBtnDaily" class="mode-card" type="button" data-mode="daily">
+                <div class="mode-card-head">
+                  <span class="mode-title">DAILY</span>
+                  <span id="dailyModBadge" class="mode-pill daily-pill">LOW GRAVITY</span>
+                </div>
+                <div class="mode-meta" id="dailyMetaLine">
+                  <span id="dailyModTag">1 TRY TODAY</span> &middot; <span id="dailyCountdown">00:00:00</span>
+                </div>
+                <div class="mode-best" id="dailyStatusLine">1 ATTEMPT PER DAY</div>
+              </button>
+            </div>
+
+            <!-- Character Picker: Default OR Custom Photo (Gallery / Camera) -->
+            <div class="char-section">
+              <div class="char-header">
+                <span class="char-label">CHARACTER</span>
+                <div class="photo-actions">
+                  <button id="btnUploadPhoto" class="mini-action-btn" type="button">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>GALLERY</span>
+                  </button>
+                  <button id="btnOpenCamera" class="mini-action-btn" type="button">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                      <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    <span>CAMERA</span>
+                  </button>
+                  <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+                  <input id="cameraFallbackInput" type="file" accept="image/*" capture="user" class="hidden" />
+                </div>
+              </div>
+
+              <div class="char-grid char-grid-two" id="charGrid">
+                <button class="char-card active" type="button" data-char="runner">
+                  <span class="char-swatch swatch-runner"></span>
+                  <span class="char-name">DEFAULT</span>
+                </button>
+                <button id="charCardPhoto" class="char-card" type="button" data-char="photo">
+                  <span class="char-swatch swatch-photo" id="photoSwatch">
+                    <img id="photoPreviewImg" class="photo-thumb hidden" alt="Custom photo" />
+                    <span id="photoPlaceholder" class="photo-plus">+</span>
+                  </span>
+                  <span class="char-name">YOUR PHOTO</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="menu-footer">
+              <div class="btn-row">
+                <button id="btnStart" class="btn-primary" type="button">
+                  <span id="btnStartLabel">PLAY ENDLESS</span>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                </button>
+                <button id="btnMenuBoard" class="btn-secondary" type="button">LEADERBOARD</button>
+              </div>
+              <div class="menu-controls-inline">
+                <span><kbd>SPACE</kbd> Jump/2x</span>
+                <span><kbd>SHIFT</kbd> Dash</span>
+                <span><kbd>S</kbd> Slam</span>
+                <span><kbd>P</kbd> Pause</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Camera Selfie Modal -->
+        <div id="cameraOverlay" class="overlay hidden">
+          <div class="overlay-card compact-card camera-card">
+            <h2 class="overlay-title" style="margin-bottom: 12px;">TAKE PHOTO</h2>
+            <div class="camera-viewport">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <div class="camera-ring"></div>
+            </div>
+            <p id="cameraError" class="camera-error hidden"></p>
+            <div class="btn-row" style="margin-top: 14px;">
+              <button id="btnSnapPhoto" class="btn-primary" type="button">SNAP</button>
+              <button id="btnCloseCamera" class="btn-secondary" type="button">CANCEL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="overlay hidden">
+          <div class="overlay-card compact-card">
+            <h2 class="overlay-title">PAUSED</h2>
+            <div class="btn-row">
+              <button id="btnResume" class="btn-primary" type="button">RESUME</button>
+              <button id="btnPauseRestart" class="btn-secondary" type="button">RESTART</button>
+              <button id="btnPauseMenu" class="btn-secondary" type="button">MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="overlay hidden">
+          <div class="overlay-card gameover-card">
+            <div id="newBestBanner" class="new-best-banner hidden">NEW BEST</div>
+            <p id="gameOverModeLabel" class="eyebrow">ENDLESS</p>
+            <h2 class="overlay-title">GAME OVER</h2>
+
+            <!-- Daily Single-Attempt Rank Result -->
+            <div id="dailyResultBox" class="daily-result-box hidden">
+              <div class="daily-rank-main" id="dailyRankMain">RANK #1 / 1</div>
+              <div class="daily-rank-sub" id="dailyRankSub">0 players ahead of you today</div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box primary-stat">
+                <span class="stat-label">SCORE</span>
+                <span id="statScore" class="stat-value">0</span>
+              </div>
+              <div class="stat-box" id="statBestBox">
+                <span class="stat-label">BEST</span>
+                <span id="statBest" class="stat-value">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">DISTANCE</span>
+                <span id="statDistance" class="stat-value">0m</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SHARDS</span>
+                <span id="statShards" class="stat-value">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">COMBO</span>
+                <span id="statCombo" class="stat-value">x1</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SECTOR</span>
+                <span id="statSector" class="stat-value">01</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnRetry" class="btn-primary" type="button">PLAY AGAIN</button>
+              <button id="btnGameOverBoard" class="btn-secondary" type="button">LEADERBOARD</button>
+              <button id="btnToMenu" class="btn-secondary" type="button">MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endless Leaderboard Overlay -->
+        <div id="leaderboardOverlay" class="overlay hidden">
+          <div class="overlay-card leaderboard-card">
+            <div class="board-header">
+              <div>
+                <p class="eyebrow">
+                  <span id="boardModeLabel">LIVE</span>
+                  <span id="boardStatusDot" class="status-dot"></span>
+                </p>
+                <h2 class="overlay-title board-title">LEADERBOARD</h2>
+              </div>
+              <div class="board-pb-pill">
+                <span>BEST</span>
+                <strong id="boardBestValue">0</strong>
+              </div>
+            </div>
+
+            <div class="board-table-wrap">
+              <table class="board-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>NAME</th>
+                    <th>SCORE</th>
+                    <th>DIST</th>
+                    <th>SEC</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+              <div id="boardEmptyState" class="board-empty hidden">No scores yet.</div>
+            </div>
+
+            <div class="board-footer">
+              <div class="board-footer-left">
+                <button id="btnRefreshBoard" class="text-action-btn" type="button">Refresh</button>
+              </div>
+              <button id="btnCloseBoard" class="btn-primary" type="button">CLOSE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls for Mobile / Tablet -->
+      <div class="touch-controls" id="touchControls">
+        <button id="touchSlam" class="touch-btn" type="button">SLAM</button>
+        <button id="touchJump" class="touch-btn touch-primary" type="button">JUMP</button>
+        <button id="touchDash" class="touch-btn touch-accent" type="button">DASH</button>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

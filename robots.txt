@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://manoskasapakis.github.io/kasrunn/sitemap.xml
